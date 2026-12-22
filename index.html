@@ -1,19 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Audio Visualizer</title>
+    <link rel ="stylesheet" href="main.css">
+
 </head>
 <body>
+    <h1> Song Name Here</h1>
+    <p> audio: </p>
     <input type="file" id="file" accept="audio/*">
     <audio id="audio" controls></audio>
-    <canvas id="canvas" width="800" height="300"></canvas>
+    <p> image: </p>
+    <input type="file" id="bgInput" accept="image/png, image/jpeg" />
 
+    <canvas id="canvas" width="8000" height="1200"></canvas>
+    
     <script>
         const file = document.getElementById("file"); 
         const audio = document.getElementById("audio"); 
         const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
         const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+
+
+          document.getElementById('bgInput').addEventListener('change', function() {
+    const file = this.files[0];
+    if (file) {
+      // Create a temporary URL for the file
+      const url = URL.createObjectURL(file);
+      // Apply it as the background
+      document.body.style.backgroundImage = `url(${url})`;
+    }
+  });
 
         file.onchange = () => { // makes the function run whenever you upload a file
             if (!file.files.length) return; // only run if a file was selected
@@ -35,8 +54,7 @@
                 source.connect(analyzer); // connect analyzer to the audio 
                 analyzer.connect(audioCtx.destination); // send to your speakers
 
-                analyzer.fftSize = 128; // scary fast fourier transform, the math that lets this happen
-
+                analyzer.fftSize = 1024; // scary fast fourier transform, the math that lets this happen
                 data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
 
                 draw();
@@ -46,6 +64,8 @@
             
         };
 
+        ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+
         function draw() { // define a function called 'draw'
             analyzer.getByteFrequencyData(data);
 
@@ -53,20 +73,22 @@
 
             const barWidth = canvas.width / data.length; // define a bar width
 
-            ctx.fillStyle = "purple";
 
             for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-                const height = data[i];
-
+                const height = (data[i] / 255) * canvas.height;
                 ctx.fillRect(
                     i * barWidth,
                     canvas.height - height,
-                    barWidth - 1,
+                    barWidth - 0.1,
                     height
                 ); // create one bar!
             }
             requestAnimationFrame(draw);
         }
+
+       file.addEventListener("change", function() {
+            document.querySelector("h1").textContent = this.files[0].name;
+        });
         
     </script>
 </body>
